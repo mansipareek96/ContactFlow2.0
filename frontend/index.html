@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ContactFlow2.0 | Easy CSV Processing</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-hover: #4f46e5;
+            --bg-gradient: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            --glass-bg: rgba(255, 255, 255, 0.7);
+            --glass-border: rgba(255, 255, 255, 0.3);
+            --text-main: #1f2937;
+            --text-muted: #6b7280;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-gradient);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-main);
+            overflow: hidden;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 600px;
+            padding: 2rem;
+            z-index: 10;
+        }
+
+        .card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: 3rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            position: relative;
+            min-height: 400px;
+            display: flex;
+            flex-direction: column;
+            transition: all 0.5s ease;
+        }
+
+        h1 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 2.5rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(90deg, #6366f1, #a855f7);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        p.subtitle {
+            color: var(--text-muted);
+            margin-bottom: 2rem;
+            font-size: 1.1rem;
+        }
+
+        .step {
+            display: none;
+            flex-direction: column;
+            height: 100%;
+            animation: fadeIn 0.5s ease forwards;
+        }
+
+        .step.active {
+            display: flex;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Buttons */
+        .btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+            display: inline-block;
+        }
+
+        .btn:hover {
+            background: var(--primary-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+        }
+
+        .btn:disabled {
+            background: #9ca3af;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 2px solid var(--primary);
+            color: var(--primary);
+        }
+
+        /* Upload Area */
+        .upload-zone {
+            border: 2px dashed #cbd5e1;
+            border-radius: 16px;
+            padding: 3rem 2rem;
+            text-align: center;
+            cursor: pointer;
+            transition: border-color 0.3s ease;
+            margin-bottom: 2rem;
+            position: relative;
+        }
+
+        .upload-zone:hover, .upload-zone.dragover {
+            border-color: var(--primary);
+            background: rgba(99, 102, 241, 0.05);
+        }
+
+        .upload-zone input {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            opacity: 0;
+            cursor: pointer;
+        }
+
+        .file-list {
+            margin-top: 1rem;
+            max-height: 150px;
+            overflow-y: auto;
+            text-align: left;
+        }
+
+        .file-item {
+            background: white;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid #e2e8f0;
+        }
+
+        /* Loading Spinner */
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 5px solid #e2e8f0;
+            border-top: 5px solid var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 2rem auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Progress Bar */
+        .progress-container {
+            margin: 2rem 0;
+            text-align: center;
+        }
+
+        /* Mapping Table */
+        .mapping-list {
+            margin-bottom: 2rem;
+        }
+        .mapping-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.75rem 0;
+            border-bottom: 1px solid #e2e8f0;
+            font-size: 0.95rem;
+        }
+        .mapping-item span:first-child {
+            color: var(--text-muted);
+        }
+        .mapping-item span:last-child {
+            font-weight: 500;
+        }
+
+        /* Background shapes */
+        .blob {
+            position: absolute;
+            width: 300px;
+            height: 300px;
+            background: rgba(99, 102, 241, 0.2);
+            filter: blur(80px);
+            border-radius: 50%;
+            z-index: -1;
+        }
+        .blob-1 { top: -50px; right: -50px; background: rgba(168, 85, 247, 0.2); }
+        .blob-2 { bottom: -50px; left: -50px; }
+
+        .success-icon {
+            font-size: 4rem;
+            color: #10b981;
+            margin: 1rem 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+
+    <div class="container">
+        <div class="card">
+            <!-- Step 1: Welcome -->
+            <div id="step1" class="step active">
+                <h1>ContactFlow2.0</h1>
+                <p class="subtitle">Transform your CSVs into perfect Excels in seconds.</p>
+                <div style="flex-grow: 1; display: flex; align-items: center; justify-content: center;">
+                    <img src="https://img.icons8.com/fluency/96/000000/csv.png" alt="CSV Icon" style="margin-right: 10px;">
+                    <span style="font-size: 2rem; color: #cbd5e1;">➔</span>
+                    <img src="https://img.icons8.com/fluency/96/000000/microsoft-excel-2019.png" alt="Excel Icon" style="margin-left: 10px;">
+                </div>
+                <button class="btn" onclick="nextStep(2)">Get Started</button>
+            </div>
+
+            <!-- Step 2: Upload -->
+            <div id="step2" class="step">
+                <h1>Upload Files</h1>
+                <p class="subtitle">Drop your Lusha or Contact CSVs here.</p>
+                
+                <div class="upload-zone" id="dropzone">
+                    <p>Drag & Drop files or <strong>Browse</strong></p>
+                    <input type="file" id="fileInput" multiple accept=".csv">
+                </div>
+
+                <div class="file-list" id="fileList"></div>
+
+                <div style="margin-top: auto; display: flex; gap: 1rem;">
+                    <button class="btn btn-outline" onclick="prevStep(1)">Back</button>
+                    <button class="btn" id="uploadBtn" onclick="uploadFiles()" disabled style="flex-grow: 1;">Next</button>
+                </div>
+            </div>
+
+            <!-- Step 3: Settings -->
+            <div id="step3" class="step">
+                <h1>Review Settings</h1>
+                <p class="subtitle">Here is how we will map your data.</p>
+                
+                <div class="mapping-list" id="mappingList">
+                    <!-- Loaded dynamically -->
+                </div>
+
+                <div style="margin-top: auto; display: flex; gap: 1rem;">
+                    <button class="btn btn-outline" onclick="prevStep(2)">Back</button>
+                    <button class="btn" onclick="processFiles()" style="flex-grow: 1;">Process Magic</button>
+                </div>
+            </div>
+
+            <!-- Step 4: Processing -->
+            <div id="step4" class="step">
+                <h1 style="text-align: center;">Processing...</h1>
+                <p class="subtitle" style="text-align: center;">Doing the heavy lifting.</p>
+                <div class="spinner"></div>
+                <p id="progressText" style="text-align: center; color: var(--text-muted);">Cleaning phone numbers and mapping columns...</p>
+            </div>
+
+            <!-- Step 5: Done -->
+            <div id="step5" class="step">
+                <h1 style="text-align: center;">All Done!</h1>
+                <p class="subtitle" style="text-align: center;">Your Excel is ready for upload.</p>
+                
+                <div style="text-align: center; flex-grow: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;">
+                    <div class="success-icon">✓</div>
+                    <p style="margin-bottom: 2rem;">Successfully processed your files.</p>
+                    <a id="downloadLink" class="btn" style="text-decoration: none;">Download Excel</a>
+                </div>
+
+                <button class="btn btn-outline" onclick="resetApp()" style="margin-top: 2rem;">Process More Files</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentStep = 1;
+        let selectedFiles = [];
+
+        // Navigation
+        function nextStep(step) {
+            document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+            document.getElementById(`step${step}`).classList.add('active');
+            currentStep = step;
+
+            if (step === 3) loadConfig();
+        }
+
+        function prevStep(step) {
+            nextStep(step);
+        }
+
+        // File Selection
+        const fileInput = document.getElementById('fileInput');
+        const fileList = document.getElementById('fileList');
+        const uploadBtn = document.getElementById('uploadBtn');
+
+        fileInput.addEventListener('change', (e) => {
+            selectedFiles = Array.from(e.target.files);
+            renderFileList();
+        });
+
+        function renderFileList() {
+            fileList.innerHTML = '';
+            selectedFiles.forEach(file => {
+                const item = document.createElement('div');
+                item.className = 'file-item';
+                item.innerHTML = `<span>${file.name}</span> <span style="color: #10b981;">✓</span>`;
+                fileList.appendChild(item);
+            });
+            uploadBtn.disabled = selectedFiles.length === 0;
+        }
+
+        // Upload
+        async function uploadFiles() {
+            const formData = new FormData();
+            selectedFiles.forEach(file => {
+                formData.append('files', file);
+            });
+
+            try {
+                const response = await fetch('/upload', {
+                    method: 'POST',
+                    body: formData
+                });
+                if (response.ok) {
+                    nextStep(3);
+                } else {
+                    alert('Upload failed. Please try again.');
+                }
+            } catch (err) {
+                console.error(err);
+                alert('An error occurred.');
+            }
+        }
+
+        // Load Mapping Config
+        async function loadConfig() {
+            const mappingList = document.getElementById('mappingList');
+            mappingList.innerHTML = '<p style="text-align: center;">Loading...</p>';
+            
+            try {
+                const response = await fetch('/config');
+                const config = await response.json();
+                
+                mappingList.innerHTML = '';
+                
+                // Regular mappings
+                for (const [csv, excel] of Object.entries(config.mapping)) {
+                    const item = document.createElement('div');
+                    item.className = 'mapping-item';
+                    item.innerHTML = `<span>${csv}</span> <span>➔</span> <span>${excel}</span>`;
+                    mappingList.appendChild(item);
+                }
+                
+                // Phone mapping
+                const phoneItem = document.createElement('div');
+                phoneItem.className = 'mapping-item';
+                phoneItem.style.borderTop = '2px solid #6366f1';
+                phoneItem.style.marginTop = '10px';
+                phoneItem.innerHTML = `<span>${config.phone_column}</span> <span>➔</span> <span>${config.country_code_header} + ${config.mobile_header}</span>`;
+                mappingList.appendChild(phoneItem);
+                
+            } catch (err) {
+                mappingList.innerHTML = '<p style="color: red;">Failed to load configuration.</p>';
+            }
+        }
+
+        // Processing
+        async function processFiles() {
+            nextStep(4);
+            
+            try {
+                const response = await fetch('/process', {
+                    method: 'POST'
+                });
+                
+                if (response.ok) {
+                    const blob = await response.blob();
+                    const url = window.URL.createObjectURL(blob);
+                    const a = document.getElementById('downloadLink');
+                    
+                    // Get filename from header
+                    const contentDisposition = response.headers.get('Content-Disposition');
+                    let filename = 'Processed_Contacts.xlsx';
+                    if (contentDisposition && contentDisposition.indexOf('filename=') !== -1) {
+                        filename = contentDisposition.split('filename=')[1].replaceAll('"', '');
+                    }
+                    
+                    a.href = url;
+                    a.download = filename;
+                    
+                    setTimeout(() => nextStep(5), 1500); // Small delay for visual effect
+                } else {
+                    const error = await response.json();
+                    alert('Processing failed: ' + error.detail);
+                    nextStep(3);
+                }
+            } catch (err) {
+                console.error(err);
+                alert('An error occurred during processing.');
+                nextStep(3);
+            }
+        }
+
+        function resetApp() {
+            selectedFiles = [];
+            fileInput.value = '';
+            renderFileList();
+            nextStep(1);
+        }
+    </script>
+</body>
+</html>
