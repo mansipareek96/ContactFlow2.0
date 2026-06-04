@@ -3,27 +3,38 @@
 # ==========================================
 
 # 1. Folder Names
-# These folders are used to store your templates and temporary data.
 TEMPLATE_FOLDER = "Templates"
 UPLOAD_DIR = "uploads"
 
-# 2. Column Mapping
-# This tells the script which CSV column goes to which Excel column.
-# Format: "CSV Header Name": "Excel Header Name"
+# 2. Dynamic CSV to Template Column Mappings
+# Maps CSV fields to Template fields
 COLUMN_MAPPING = {
-    "First Name": "Firstname",
-    "Last Name": "Lastname",
+    "First Name + Last Name": ["Lead Name", "Contact Name"],
+    "Company Name": "Lead Company",
+    "Job Title": "Designation",
     "Work Email": "Email",
-    "Company Name": "Current Company"
+    "Phone 1": "Mobile Number"
 }
 
-# 3. Phone Transformation Settings
-# Which CSV column has the phone number?
-PHONE_COLUMN = "Phone 1"
-# What should the Excel headers be for the split parts?
-COUNTRY_CODE_HEADER = "Country Code"
-MOBILE_HEADER = "Mobile"
+# 3. Static/Constant Values to set for each row
+STATIC_VALUES = {
+    "Location": "India",
+    "Industry": "Others",
+    "FunctionArea": "Others",
+    "Status": "Lead Created",
+    "Lead Manager Email": "mansi.pareek@antal.com",
+    "Comments": "-"
+}
 
-# 3. Output Settings
-# The prefix for the generated Excel file.
+# For UI masking
+MASKED_STATIC_VALUES = {
+    "Location": "India",
+    "Industry": "Others",
+    "FunctionArea": "Others",
+    "Status": "Lead Created",
+    "Lead Manager Email": "mXXX@XXX",
+    "Comments": "-"
+}
+
+# 4. Output Settings
 OUTPUT_FILENAME_PREFIX = "Processed_Contacts"

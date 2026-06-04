@@ -1,7 +1,6 @@
 from fastapi import FastAPI, UploadFile, File, HTTPException, Request
-from fastapi.responses import HTMLResponse, FileResponse, StreamingResponse
+from fastapi.responses import HTMLResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
-from fastapi.templating import Jinja2Templates
 from typing import List
 import pandas as pd
 import os
@@ -11,11 +10,9 @@ from datetime import datetime
 from processor import transform_dataframe, populate_template
 from config import (
     COLUMN_MAPPING, 
+    MASKED_STATIC_VALUES,
     TEMPLATE_FOLDER, 
-    OUTPUT_FILENAME_PREFIX,
-    PHONE_COLUMN,
-    COUNTRY_CODE_HEADER,
-    MOBILE_HEADER
+    OUTPUT_FILENAME_PREFIX
 )
 
 app = FastAPI()
@@ -36,9 +33,7 @@ async def get_index():
 async def get_config():
     return {
         "mapping": COLUMN_MAPPING,
-        "phone_column": PHONE_COLUMN,
-        "country_code_header": COUNTRY_CODE_HEADER,
-        "mobile_header": MOBILE_HEADER
+        "static_values": MASKED_STATIC_VALUES
     }
 
 @app.post("/upload")
@@ -47,7 +42,7 @@ async def upload_csvs(files: List[UploadFile] = File(...)):
     for filename in os.listdir(UPLOAD_DIR):
         file_path = os.path.join(UPLOAD_DIR, filename)
         try:
-            if os.path.isfile(file_path):
+            if os.path.isfile(file_path) and filename != ".gitkeep":
                 os.unlink(file_path)
         except Exception as e:
             print(f"Failed to delete {file_path}. Reason: {e}")
@@ -77,18 +72,29 @@ async def process_data():
         all_dfs = []
         for filename in csv_files:
             file_path = os.path.join(UPLOAD_DIR, filename)
-            df = pd.read_csv(file_path, encoding='utf-8-sig')
-            all_dfs.append(df)
+            try:
+                # Use utf-8-sig to handle BOM correctly
+                df = pd.read_csv(file_path, encoding='utf-8-sig')
+                if not df.empty:
+                    all_dfs.append(df)
+            except Exception as read_err:
+                print(f"Error reading file {filename}: {read_err}")
         
+        if not all_dfs:
+            raise HTTPException(status_code=400, detail="Uploaded CSV files are empty.")
+            
         combined_df = pd.concat(all_dfs, ignore_index=True)
         
         # Transform
         final_df = transform_dataframe(combined_df)
         
+        if final_df.empty:
+            raise HTTPException(status_code=400, detail="No valid contact records found after processing. Please ensure your CSV files contain data.")
+        
         # Find template
         template_files = [f for f in os.listdir(TEMPLATE_FOLDER) if f.endswith('.xlsx')]
         if not template_files:
-            raise HTTPException(status_code=500, detail="Template file not found.")
+            raise HTTPException(status_code=500, detail="Excel template file not found in the Templates folder.")
         template_path = os.path.join(TEMPLATE_FOLDER, template_files[0])
         
         # Populate
@@ -113,8 +119,10 @@ async def process_data():
             headers={"Content-Disposition": f"attachment; filename={output_filename}"}
         )
 
+    except HTTPException as he:
+        raise he
     except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+        raise HTTPException(status_code=500, detail=f"Internal Server Error: {str(e)}")
 
 if __name__ == "__main__":
     import uvicorn

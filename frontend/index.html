@@ -372,21 +372,24 @@
                 
                 mappingList.innerHTML = '';
                 
-                // Regular mappings
+                // Dynamic mappings
                 for (const [csv, excel] of Object.entries(config.mapping)) {
                     const item = document.createElement('div');
                     item.className = 'mapping-item';
-                    item.innerHTML = `<span>${csv}</span> <span>➔</span> <span>${excel}</span>`;
+                    const target = Array.isArray(excel) ? excel.join(' & ') : excel;
+                    item.innerHTML = `<span>${csv}</span> <span>➔</span> <span>${target}</span>`;
                     mappingList.appendChild(item);
                 }
                 
-                // Phone mapping
-                const phoneItem = document.createElement('div');
-                phoneItem.className = 'mapping-item';
-                phoneItem.style.borderTop = '2px solid #6366f1';
-                phoneItem.style.marginTop = '10px';
-                phoneItem.innerHTML = `<span>${config.phone_column}</span> <span>➔</span> <span>${config.country_code_header} + ${config.mobile_header}</span>`;
-                mappingList.appendChild(phoneItem);
+                // Static default values
+                for (const [excel, val] of Object.entries(config.static_values)) {
+                    const item = document.createElement('div');
+                    item.className = 'mapping-item';
+                    item.style.borderLeft = '2px solid #a855f7';
+                    item.style.paddingLeft = '8px';
+                    item.innerHTML = `<span>[Fixed] ${excel}</span> <span>➔</span> <span style="color: #a855f7; font-weight: 600;">${val}</span>`;
+                    mappingList.appendChild(item);
+                }
                 
             } catch (err) {
                 mappingList.innerHTML = '<p style="color: red;">Failed to load configuration.</p>';

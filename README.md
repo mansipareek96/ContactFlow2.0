@@ -1,18 +1,19 @@
-# 🚀 ContactFlow2.0
+# 🚀 ContactFlow 2.0
 
-**Automate your contact data transformation from CSV to professional Excel templates in seconds.**
+**Automate your contact data transformation from raw CSV exports to professional Excel templates in seconds.**
 
-ContactFlow2.0 is a modern, fast, and elegant web application built with FastAPI. It allows users to upload raw contact CSVs (such as Lusha exports), automatically splits phone numbers into country codes and mobile numbers, and maps all fields into a pre-defined Excel template.
+ContactFlow 2.0 is a modern, fast, and elegant web application built with FastAPI. It allows users to upload contact CSVs, automatically formats phone numbers, combines names, and maps all fields into a pre-defined Excel template.
 
 ---
 
 ## ✨ Features
 
--   **Seamless Transformation**: Maps raw CSV headers to template-specific headers automatically.
--   **Intelligent Phone Parsing**: Automatically splits phone numbers into `Country Code` and `Mobile` fields (handling international formats).
--   **Premium UI**: A clean, glassmorphic wizard interface that makes complex data processing feel simple.
+-   **Seamless Transformation**: Maps raw CSV fields to template-specific headers automatically.
+-   **Intelligent Phone Formatting**: Automatically parses phone numbers, stripping country prefixes to retain standard 10-digit mobile numbers.
+-   **Name Merging**: Combines First Name and Last Name fields into single Lead/Contact Name entries.
+-   **Premium UI**: A clean, glassmorphic wizard interface that makes data processing feel simple.
 -   **Privacy First**: Processing is transient. No data is stored permanently on the server; files are deleted immediately after processing.
--   **Highly Configurable**: Easily update column mappings via `config.py` without writing any code.
+-   **Configurable Settings**: Easily customize dynamic mappings and fixed defaults via `config.py`.
 
 ---
 
@@ -20,7 +21,7 @@ ContactFlow2.0 is a modern, fast, and elegant web application built with FastAPI
 
 -   **Backend**: [FastAPI](https://fastapi.tiangolo.com/) (Python)
 -   **Data Processing**: [Pandas](https://pandas.pydata.org/) & [OpenPyXL](https://openpyxl.readthedocs.io/)
--   **Frontend**: Vanilla HTML5, CSS3 (Glassmorphism), and JavaScript.
+-   **Frontend**: Vanilla HTML5, CSS3 (Glassmorphic design), and JavaScript.
 -   **Server**: Uvicorn
 
 ---
@@ -36,8 +37,8 @@ ContactFlow2.0 is a modern, fast, and elegant web application built with FastAPI
 
 1.  **Clone the repository**:
     ```bash
-    git clone https://github.com/yourusername/ContactFlow2.0_App.git
-    cd ContactFlow2.0_App
+    git clone https://github.com/yourusername/ContactFlow.git
+    cd ContactFlow
     ```
 
 2.  **Create a virtual environment**:
@@ -66,18 +67,18 @@ The app will automatically open in your default browser at `http://localhost:800
 You can customize the tool's behavior by editing `config.py`:
 
 -   **`COLUMN_MAPPING`**: Define which CSV columns map to which Excel headers.
--   **`PHONE_COLUMN`**: Specify the source phone number column.
--   **`TEMPLATE_FOLDER`**: Path to your `.xlsx` templates.
+-   **`STATIC_VALUES`**: Specify fixed values (e.g., Location, Status, Lead Manager Email) to apply to all processed rows.
+-   **`TEMPLATE_FOLDER`**: Path to your `.xlsx` templates folder.
 
 ---
 
 ## 📂 Project Structure
 
 ```text
-ContactFlow2.0_App/
+ContactFlow/
 ├── frontend/          # HTML frontend files
-├── static/            # Static assets (CSS/JS/Images)
-├── Templates/         # Your Excel upload templates
+├── static/            # Static assets (CSS/JS)
+├── Templates/         # Target Excel templates
 ├── uploads/           # Temporary storage for processing
 ├── config.py          # Column mapping & settings
 ├── main.py            # FastAPI application routes
@@ -90,10 +91,4 @@ ContactFlow2.0_App/
 
 ## 📄 License
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
-
----
-
-## ⚠️ Important Note for Users
-
-Keep the terminal window open while using the web app. Once you close the terminal, the local server will stop, and the web interface will no longer function.
+This project is licensed under the MIT License.
